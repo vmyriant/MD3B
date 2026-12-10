@@ -14,3 +14,7 @@ The key structural and algorithmic achievements in the software architecture inc
 
 •	The integration of comprehensive diagnostic safeguards capable of automatically detecting biophysical anomalies, such as negative membrane resistivity states or non-converged stochastic correlation functions.
 
+## Download
+
+- **[Download MD3B.exe (Latest Release)](https://github.com/vmyriant/MD3B/releases/latest/download/MD3B.exe)**
+- [View all releases and release notes](https://github.com/vmyriant/MD3B/releases/latest)
