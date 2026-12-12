@@ -16,4 +16,4 @@ The key structural and algorithmic achievements in the software architecture inc
 
 ## Download
 
-- **[Download MD3B.exe (Latest Release)](https://github.com/vmyriant/MD3B/releases/latest/download/MD3B.exe)**
+- **[Download MD3B.exe (Latest Release)](https://github.com/vmyriant/MD3B/releases/latest/download/MD3B v1.01.exe)**
