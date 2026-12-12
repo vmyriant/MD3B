@@ -209,7 +209,7 @@ def _console_logger(msg="", tag=None, bold=False):
 # --- Constants ---
 # Boltzmann constant in GROMACS units: kJ/(mol*K)
 KB = 0.0083144621 # kJ/(mol*K)
-LOGBB_INTERCEPT_DEFAULT = 0.1725  # Intentionally kept at +0.1725 per author sign-off (note: Carpenter et al. 2014 Table 1 uses -0.1725; editable in GUI)
+LOGBB_INTERCEPT_DEFAULT = 0.1725
 LOGBB_SLOPE_DEFAULT = 2.808
 TARGET_BLOCKS_PER_WINDOW = 10
 MIN_INTERVAL_POINTS = 1000
@@ -1673,7 +1673,7 @@ def run_simulation(folder, T, pmf_path=None, pmf_neutral_path=None, pKa=None, is
                 log_bb = None
             else:
                 log_peff = float(np.log10(peff_cm_s))
-                log_bb = (log_peff - regression_intercept) / regression_slope
+                log_bb = (log_peff + regression_intercept) / regression_slope
 
             # Always execute convergence diagnostics on both valid and invalid runs (G3.1)
             dominant_label = 'ionized' if is_dual_form else 'dominant'
@@ -1933,7 +1933,7 @@ def run_simulation(folder, T, pmf_path=None, pmf_neutral_path=None, pKa=None, is
                     logger("")
                     if peff_corrected_valid:
                         log_peff_corrected = float(np.log10(peff_corrected_cm_s))
-                        log_bb_corrected = (log_peff_corrected - regression_intercept) / regression_slope
+                        log_bb_corrected = (log_peff_corrected + regression_intercept) / regression_slope
                         logger(f"Corrected Peff (accounting for ionized and neutral species): {peff_corrected:.2e} nm/ps ({peff_corrected_cm_s:.2e} cm/s)", tag='red')
                         logger(f"Corrected LogPeff: {log_peff_corrected:.4f}", bold=True, tag='red')
                         logger("")
@@ -2405,11 +2405,6 @@ def start_run_window():
             '   dashed curve is G_n*(z) = G_n(z) - kBT*ln(f_n), shifted upward by the free-energy cost of pulling\n'
             '   a molecule into the neutral protonation state relative to the total bulk drug concentration at the\n'
             '   selected pH. The horizontal red dotted line marks the bulk zero baseline (G = 0 kJ/mol).\n\n'
-            'Q: What does LogBB mean and what is the BBB+/BBB- threshold?\n'
-            'A: Following Carpenter et al. (Biophys. J. 107(3):630-641, 2014), the BBB+/BBB- classification\n'
-            '   threshold is LogBB = 0.00 (corresponding to LogPeff = 0.00 in Carpenter et al.):\n'
-            '     LogBB >= 0.00: BBB+ (brain-penetrant)\n'
-            '     LogBB <  0.00: BBB- (limited / poor BBB penetration)\n\n'
             'Q: What does pKa correction do and can I change the pH?\n'
             'A: Yes — Section 3 lets you set both pKa and pH (default 7.4, valid [0, 14]). Both PMFs are referenced\n'
             '   to total bulk concentration and combined in overflow-safe log-space conductance form:\n'
@@ -3316,7 +3311,7 @@ def start_run_window():
     regression_equation_label = tk.Label(regression_section, text='Linear regression for empirical correction:', bg=card_bg, fg=label_color,
                                          font=('Segoe UI', 10))
     regression_equation_label.grid(row=2, column=0, columnspan=2, sticky='w', pady=(6,0))
-    logbb_equation_var = tk.StringVar(value=f"LogBB = (LogPeff - {LOGBB_INTERCEPT_DEFAULT:.4f}) / {LOGBB_SLOPE_DEFAULT:.4f}")
+    logbb_equation_var = tk.StringVar(value=f"LogBB = (LogPeff + {LOGBB_INTERCEPT_DEFAULT:.4f}) / {LOGBB_SLOPE_DEFAULT:.4f}")
     logbb_equation_entry = tk.Entry(regression_section, textvariable=logbb_equation_var, width=28, font=body_font, relief='flat', bd=0,
                                     state='readonly', readonlybackground=card_bg, fg=label_color, borderwidth=0)
     logbb_equation_entry.grid(row=2, column=2, columnspan=4, sticky='ew', padx=(6,0), pady=(6,0))
@@ -3333,14 +3328,14 @@ def start_run_window():
             return False
         logbb_intercept_var.set(f"{intercept_val:.4f}")
         logbb_slope_var.set(f"{slope_val:.4f}")
-        logbb_equation_var.set(f"LogBB = (LogPeff - {intercept_val:.4f}) / {slope_val:.4f}")
+        logbb_equation_var.set(f"LogBB = (LogPeff + {intercept_val:.4f}) / {slope_val:.4f}")
         return True
 
     def reset_logbb_regression():
         logbb_intercept_var.set(f"{LOGBB_INTERCEPT_DEFAULT:.4f}")
         logbb_slope_var.set(f"{LOGBB_SLOPE_DEFAULT:.4f}")
         logbb_equation_var.set(
-            f"LogBB = (LogPeff - {LOGBB_INTERCEPT_DEFAULT:.4f}) / {LOGBB_SLOPE_DEFAULT:.4f}"
+            f"LogBB = (LogPeff + {LOGBB_INTERCEPT_DEFAULT:.4f}) / {LOGBB_SLOPE_DEFAULT:.4f}"
         )
 
     regression_btns_frame = tk.Frame(regression_section, bg=card_bg)
